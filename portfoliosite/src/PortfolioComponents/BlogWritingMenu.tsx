@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import getBackendURL from "../utils/getBackendURL"
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,9 @@ export default function PortfolioPiecesMenu() {
     const [speculatedDraft, setSpeculatedDraft] = useState<number | undefined>();
 
     //Animation stuffs
+    const [lastCheckedTime, SetCheckedTime] = useState(1000);
+    const [currentAnimationTime, SetAnimationTime] = useState(2000);
+    const [notifPosition, setNotifPosition] = useState(50);
 
 
     const speculateDraft = (index: number | undefined) => {
@@ -103,6 +106,8 @@ export default function PortfolioPiecesMenu() {
                     updateSingularBlog();
                 }
             }
+
+            
         } catch (error) {
             console.log(error);
         }
@@ -124,24 +129,38 @@ export default function PortfolioPiecesMenu() {
         setBlogDrafts(blogList);
     }
 
-    // useEffect(() => {
-    //     const getData = async () => {
-    //         try{
-    //             const payload = {
-    //                     userId:  localStorage.getItem("currentLoginToken")
-    //                 }
-    //             const response = await axios.post(`${backend}/get-drafts`, payload)
+    useEffect(() => {
+        const getData = async () => {
+            try{
+                const payload = {
+                        userId:  localStorage.getItem("currentLoginToken")
+                    }
+                const response = await axios.post(`${backend}/get-drafts`, payload)
                     
-    //             setBlogDrafts(response.data);
-    //         } catch(err) {
-    //             console.error('Grab failed: ', err)
-    //         }
-    //     }
+                setBlogDrafts(response.data);
+            } catch(err) {
+                console.error('Grab failed: ', err)
+            }
+        }
 
-    //     getData();
-    // }, [backend])
+        getData();
+    }, [backend])
 
-    
+    const animateNotif = () => { //I'll say the anim takes 2 secs for now
+        if(currentAnimationTime <= 0)
+        {
+            const elapsed = Date.now() - lastCheckedTime;
+            console.log(elapsed);
+            SetCheckedTime(Date.now());
+            SetAnimationTime(currentAnimationTime - elapsed);
+            const windowWidth = window.innerWidth;
+            setNotifPosition(windowWidth / (currentAnimationTime - elapsed));
+            setNotifPosition(windowWidth - 50);
+
+        }
+    }
+
+    animateNotif();
 
     const trimMarkdown = (text: string) => {
         return text
@@ -229,7 +248,7 @@ export default function PortfolioPiecesMenu() {
             }
 
             <div className="w-5 h-full bg-blue-500 fixed"
-                style={{top: 0, right: 0}}>
+                style={{top: 0, left: notifPosition}}>
             </div>
             
         </div>
