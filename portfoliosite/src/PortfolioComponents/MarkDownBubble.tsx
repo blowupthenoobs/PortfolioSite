@@ -30,7 +30,28 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     }
 
     md.renderer.rules.image = function (tokens, idx, options, env, self) {
-        tokens[idx].attrPush(["class", "w-full"]);
+        // tokens[idx].attrPush(["class", "w-full"]);
+
+        const token = tokens[idx];
+        const display = token.attrGet("display");
+        if (display === "inline") {
+            token.attrSet(
+                "class",
+                "inline-block h-6 w-auto align-middle"
+            );
+        } else if (display === "block") {
+            token.attrSet(
+                "class",
+                "block w-full object-cover"
+            );
+        }
+
+        if(token.attrs) {
+            token.attrs = token.attrs.filter(
+                ([name]) => name !== "display"
+            );
+        }
+
         return self.renderToken(tokens, idx, options);
     }
 
