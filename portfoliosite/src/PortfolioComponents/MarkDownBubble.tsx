@@ -1,6 +1,5 @@
 import MarkdownIt from "markdown-it";
 import attrs from "markdown-it-attrs";
-import video from "markdown-it-video";
 
 
 interface MarkDownBubble {
@@ -17,6 +16,32 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
         const href = tokens[idx].attrGet("href");
 
+        if(href) {
+            try {
+                const url = new URL(href);
+                let contentID = "";
+
+                if(url.hostname === "youtu.be")
+                    contentID = url.pathname.slice(1);
+                else if(["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname))
+                    contentID = url.searchParams.get("v") || "";
+
+                // Validate the YouTube video ID.
+                if (/^[a-zA-Z0-9_-]{11}$/.test(contentID)) {
+                    return `<div class="youtube-embed">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/${contentID}"
+                            title="YouTube video player"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>`;
+                }
+            } catch (err) {
+               console.log("Had error parsing: ", err); 
+            }
+        }
+
         if(!tokens[idx].attrGet("class")) {
             tokens[idx].attrPush([
                 "class",
@@ -31,14 +56,6 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         tokens[idx].attrPush(["class", "w-full"]);
         return self.renderToken(tokens, idx, options);
     }
-
-    md.use(video, {
-        youtube: {
-            width: 640,
-            height: 390,
-            nocookie: true
-        }
-    })
 
     md.use(attrs);
     
