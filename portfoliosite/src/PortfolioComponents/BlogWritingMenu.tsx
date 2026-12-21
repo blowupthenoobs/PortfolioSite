@@ -27,6 +27,7 @@ export default function BlogWritingMenu() {
     //Animation stuffs
     const [currentAnimationTime, SetAnimationTime] = useState(200);
     const [notifPosition, setNotifPosition] = useState(0);
+    const [currentBlogScrolls, setBlogScrolls] = useState(0);
 
 
     const speculateDraft = (index: number | undefined) => {
@@ -86,7 +87,7 @@ export default function BlogWritingMenu() {
                 if(blogType !== "draft")
                     navigate("/blog" + response.data);
                 else
-                    setBlogId(response.data);
+                    addBlogToHeldList(response.data);
             } else {
                 const payload = {
                         title: title,
@@ -110,6 +111,13 @@ export default function BlogWritingMenu() {
         } catch (error) {
             console.log(error);
         }
+    }
+
+    const addBlogToHeldList = (blog: Blog) => {
+        let blogList = blogDrafts;
+        blogList.push(blog);
+        setBlogId(blog.id);
+        setBlogDrafts(blogList);
     }
 
     const updateSingularBlog = () => {
@@ -239,17 +247,29 @@ export default function BlogWritingMenu() {
                 </div>
             </div>
 
-            <div className="flex flex-row p-3">
-                {blogDrafts.map((item) => {
-                    if(item.id !== blogID)
-                    return(
-                        <BlogDraftThumbail key={item.id} ID={item.id} openDraft={speculateDraft} title={item.title} body={trimContent(item.content)}/>
-                    )
-                })}
+            <div className="w-[calc(100%-225px)] flex flex-row">
+                <div className="border-2 border-primary  mt-2 h-[200px] w-10" onClick={() => setBlogScrolls((e) => e - 1)}> </div>
 
-                {blogID !== undefined &&
-                    <BlogDraftThumbail key={undefined} ID={undefined} openDraft={speculateDraft} title="New Blog?" body="-"/>
-                }
+                <div className=" overflow-hidden">
+                    <div className="flex flex-row p-3" style={{transform: `translateX(-${250 * currentBlogScrolls}px)`}}>
+                        {blogDrafts.map((item) => {
+                            if(item.id !== blogID)
+                            return(
+                                <BlogDraftThumbail key={item.id} ID={item.id} openDraft={speculateDraft} title={item.title} body={trimContent(item.content)}/>
+                            )
+                        })}
+
+                        {blogID !== undefined &&
+                            <BlogDraftThumbail key={undefined} ID={undefined} openDraft={speculateDraft} title="New Blog?" body="-"/>
+                        }
+                    </div>
+                </div>
+
+                <div className="border-2 border-primary  mt-2 h-[200px] w-10" onClick={() => setBlogScrolls((e) => e + 1)}> </div>
+            </div>
+
+            <div className="border-primary border-2 w-[calc(100%-225px)] h-7 mb-20 text-primary text-center cursor-pointer">
+                <p>View all Blogs</p>
             </div>
 
             {showBlogSelectModal && 
