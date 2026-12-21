@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import getBackendURL from "../utils/getBackendURL"
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -25,9 +25,9 @@ export default function PortfolioPiecesMenu() {
     const [speculatedDraft, setSpeculatedDraft] = useState<number | undefined>();
 
     //Animation stuffs
-    const [lastCheckedTime, SetCheckedTime] = useState(1000);
-    const [currentAnimationTime, SetAnimationTime] = useState(2000);
-    const [notifPosition, setNotifPosition] = useState(50);
+    // const [lastCheckedTime, SetCheckedTime] = useState(1000);
+    const [currentAnimationTime, SetAnimationTime] = useState(0);
+    const [notifPosition, setNotifPosition] = useState(0);
 
 
     const speculateDraft = (index: number | undefined) => {
@@ -146,21 +146,52 @@ export default function PortfolioPiecesMenu() {
         getData();
     }, [backend])
 
-    const animateNotif = () => { //I'll say the anim takes 2 secs for now
-        if(currentAnimationTime <= 0)
-        {
-            const elapsed = Date.now() - lastCheckedTime;
-            console.log(elapsed);
-            SetCheckedTime(Date.now());
-            SetAnimationTime(currentAnimationTime - elapsed);
-            const windowWidth = window.innerWidth;
-            setNotifPosition(windowWidth / (currentAnimationTime - elapsed));
-            setNotifPosition(windowWidth - 50);
+    // To store last timestep
+    let lastTime: number = 0;
+    // To store time elapsed between frames
+    let deltaTime: number = 0;
 
-        }
+    // Function for the game loop that will be on loop forever.
+    function gameLoop(currentTime: number): void {
+        if(lastTime === 0)
+            lastTime = currentTime;
+        // Calculate deltaTime by subtracting the last timestamp from the current timestamp and converting it to seconds
+        deltaTime = (currentTime - lastTime) / 1000;
+
+        // Update lastTime with the current timestamp
+        lastTime = currentTime;
+
+        // Call the update function to update game objects based on deltaTime
+        update(deltaTime);
+
+        // Request the next frame by recursively calling gameLoop
+        requestAnimationFrame(gameLoop);
     }
 
-    animateNotif();
+    // Function to update game logic
+    function update(deltaTime: number): void {
+        animateNotif(deltaTime);
+        // Placeholder function to update game objects based on deltaTime
+        // Example: object.position.x += object.velocity.x * deltaTime;
+        // Example 2: generators.map((generator) => generator.update(deltaTime))
+    }
+
+    requestAnimationFrame(gameLoop);
+
+
+    const animateNotif = (deltaTime: number) => { //I'll say the anim takes 2 secs for now
+        if(currentAnimationTime > 0)
+        {
+            // const elapsed = Date.now() - lastCheckedTime;
+            // SetCheckedTime(Date.now());
+            SetAnimationTime(currentAnimationTime - deltaTime * 1000);
+            const windowWidth = window.innerWidth;
+            if(currentAnimationTime - deltaTime > 0)
+                setNotifPosition(windowWidth / (2 - (currentAnimationTime - deltaTime)));
+            // setNotifPosition(20);
+            // console.log(currentAnimationTime);
+        }
+    }
 
     const trimMarkdown = (text: string) => {
         return text
@@ -175,7 +206,7 @@ export default function PortfolioPiecesMenu() {
     }
 
     return (
-        <div className="w-full">
+        <div className="w-full" onClick={() => SetAnimationTime(2)}>
             <div className="bg-lighter-black w-[calc(100%-225px)] min-h-[700px] border-2 border-blue-500 p-2 grid text-primary">
                 <div className="w-full text-black ml-3 mt-2">
                     <div className="flex">
@@ -247,9 +278,11 @@ export default function PortfolioPiecesMenu() {
                 </div>
             }
 
-            <div className="w-5 h-full bg-blue-500 fixed"
-                style={{top: 0, left: notifPosition}}>
-            </div>
+            {currentAnimationTime >= 0 && 
+                <div className="w-5 h-full bg-blue-500 fixed"
+                    style={{top: 0, left: notifPosition}}>
+                </div>
+            }
             
         </div>
         
