@@ -67,9 +67,24 @@ function youtubeEmbed(md: MarkdownIt) {
                         continue;
                     
                     const url = new URL(href);
-                    let videoId = url.searchParams.get("v") || "";
+                    let videoID = ""
+                    
+                    switch(url.hostname.replace(/^www\./, "")) {
+                        case "youtu.be":
+                            videoID = url.pathname.split("/")[1] || "";
+                            break;
+                        case "youtube.com":
+                            if(url.pathname === "/watch") 
+                                videoID = url.searchParams.get("v") || "";
+                            else if(url.pathname.startsWith("/embed/"))
+                                videoID = url.pathname.split("/")[2] || "";
+                            else if(url.pathname.startsWith("/shorts/"))
+                                videoID = url.pathname.split("/")[2] || "";
+                            break;
+                    }
+                    
 
-                    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId))
+                    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoID))
                         continue;
 
                     const closingIndex = children.findIndex(
@@ -89,7 +104,7 @@ function youtubeEmbed(md: MarkdownIt) {
                 embedToken.content = `
                     <iframe
                     class="block w-full aspect-video border-0 my-4"
-                    src="https://www.youtube-nocookie.com/embed/${videoId}"
+                    src="https://www.youtube-nocookie.com/embed/${videoID}"
                     title="YouTube video player"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen
