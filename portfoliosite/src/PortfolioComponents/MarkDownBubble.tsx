@@ -14,6 +14,8 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         breaks:true,
     });
 
+    md.block.ruler.disable("code");
+
     md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
         const href = tokens[idx].attrGet("href");
 
@@ -32,6 +34,7 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         return self.renderToken(tokens, idx, options);
     }
 
+    md.use(preserveIndentation);
     md.use(youtubeEmbed);
     md.use(bracketedSpans);
     md.use(attrs);
@@ -41,11 +44,21 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     //writing {className} right next to any text enclosure can apply classes
 
     return(
-        <div dangerouslySetInnerHTML={{__html: md.render(text)}}/>
+        <div className="whitespace-pre-wrap
+            break-words" dangerouslySetInnerHTML={{__html: md.render(text)}}/>
     )
 } // className="text-primary bg-bg-grey p-3 w-full h-full"
 
 export default MarkDownBubble;
+
+function preserveIndentation(md: MarkdownIt) {
+    md.core.ruler.before("block", "preserve_tab_indentation", (state) => {
+        state.src = state.src.replace(
+            /^( {4,})/gm,
+            (indent) => "\u00A0".repeat(indent.length)
+        )
+    })
+}
 
 function youtubeEmbed(md: MarkdownIt) {
     md.core.ruler.after("inline", "youtube_embed", (state) => {
@@ -106,7 +119,7 @@ function youtubeEmbed(md: MarkdownIt) {
 
                 embedToken.content = `
                     <iframe
-                    class="block w-full aspect-video border-0 my-4"
+                    class="block w-full aspect-video border-0 -my-12"
                     src="https://www.youtube-nocookie.com/embed/${videoID}"
                     title="YouTube video player"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -178,3 +191,18 @@ function customColors(md: MarkdownIt) {
         }
     });
 }
+
+
+// just to build a color pallate:
+// - FF0000
+// - FFA500
+// - FFFF00
+// - 00FF00
+// - 4169E1
+// - 
+
+// - ADD8E6
+// - EE82EE
+// - 4B0082
+// - 800080
+// - 663399

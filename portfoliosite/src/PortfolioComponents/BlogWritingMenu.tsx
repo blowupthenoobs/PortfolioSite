@@ -221,9 +221,9 @@ export default function BlogWritingMenu() {
                                         const textarea = e.currentTarget;
                                         const start = textarea.selectionStart;
                                         const end = textarea.selectionEnd;
-                                        setContent(content.substring(0, start) + "          " + content.substring(end));
+                                        setContent(content.substring(0, start) + "    " + content.substring(end));
                                         setTimeout(() => {
-                                            textarea.selectionStart = textarea.selectionEnd = start + 10;
+                                            textarea.selectionStart = textarea.selectionEnd = start + 4;
                                         }, 0);
                                     }
                                 }}/>
