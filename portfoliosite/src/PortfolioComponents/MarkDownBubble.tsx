@@ -16,32 +16,6 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
         const href = tokens[idx].attrGet("href");
 
-        if(href) {
-            try {
-                const url = new URL(href);
-                let contentID = "";
-
-                if(url.hostname === "youtu.be")
-                    contentID = url.pathname.slice(1);
-                else if(["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname))
-                    contentID = url.searchParams.get("v") || "";
-
-                // Validate the YouTube video ID.
-                if (/^[a-zA-Z0-9_-]{11}$/.test(contentID)) {
-                    return `<div class="youtube-embed">
-                        <iframe
-                            src="https://www.youtube-nocookie.com/embed/${contentID}"
-                            title="YouTube video player"
-                            allowfullscreen
-                            loading="lazy">
-                        </iframe>
-                    </div>`;
-                }
-            } catch (err) {
-               console.log("Had error parsing: ", err); 
-            }
-        }
-
         if(!tokens[idx].attrGet("class")) {
             tokens[idx].attrPush([
                 "class",
@@ -57,6 +31,7 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         return self.renderToken(tokens, idx, options);
     }
 
+    md.use(youtubeEmbed);
     md.use(attrs);
     
     //_italacize_ **bold** *italacize* ~~strikethrough~~
@@ -68,3 +43,67 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
 } // className="text-primary bg-bg-grey p-3 w-full h-full"
 
 export default MarkDownBubble;
+
+function youtubeEmbed(md: MarkdownIt) {
+    md.core.ruler.after("inline", "youtube_embed", (state) => {
+        for(const block of state.tokens) {
+            if(block.type !== "inline" || !block.children)
+                continue;
+            
+            const children = block.children;
+            for(let i = 0; i < children.length; i++) {
+                const token = children[i];
+
+                if(token.type !== "link_open")
+                    continue;
+                
+                try {
+                    const href = token.attrGet("href");
+                    if(!href)
+                        continue;
+                    
+                    const url = new URL(href);
+                    let videoId = url.searchParams.get("v") || "";
+
+                    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId))
+                        continue;
+
+                    const closingIndex = children.findIndex(
+                    (child, index) =>
+                        index > i && child.type === "link_close"
+                );
+
+                if (closingIndex === -1)
+                    continue;
+                
+                const embedToken = new state.Token(
+                    "html_inline",
+                    "",
+                    0
+                );
+
+                embedToken.content = `
+                    <iframe
+                    class="block w-full aspect-video border-0 my-4"
+                    src="https://www.youtube-nocookie.com/embed/${videoId}"
+                    title="YouTube video player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    loading="lazy">
+                    </iframe>
+                `;
+
+                children.splice(
+                    i,
+                    closingIndex - i + 1,
+                    embedToken
+                );
+
+                } catch (err) {
+                    console.log("error occured: ", err)
+                }
+                
+            }
+        }
+    })
+}
