@@ -42,7 +42,12 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         } else if (display === "block") {
             token.attrSet(
                 "class",
-                "block w-full object-cover"
+                "block w-full object-cover mt-2"
+            );
+        } else {
+            token.attrSet(
+                "class",
+                "block w-full object-cover mt-2"
             );
         }
 
@@ -63,10 +68,8 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     
     //_italacize_ **bold** *italacize* ~~strikethrough~~
     //writing {className} right next to any text enclosure can apply classes
-
     return(
-        <div className="whitespace-pre-wrap
-            break-words" dangerouslySetInnerHTML={{__html: md.render(text)}}/>
+        <div className="break-words" dangerouslySetInnerHTML={{__html: md.render(text)}}/>
     )
 } // className="text-primary bg-bg-grey p-3 w-full h-full"
 
@@ -140,7 +143,7 @@ function youtubeEmbed(md: MarkdownIt) {
 
                 embedToken.content = `
                     <iframe
-                    class="block w-full aspect-video border-0 -my-12"
+                    class="block w-full aspect-video border-0"
                     src="https://www.youtube-nocookie.com/embed/${videoID}"
                     title="YouTube video player"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
