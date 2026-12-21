@@ -243,12 +243,12 @@ export default function BlogWritingMenu() {
                 {blogDrafts.map((item) => {
                     if(item.id !== blogID)
                     return(
-                        <BlogDraftThumbail ID={item.id} openDraft={speculateDraft} title={item.title} body={trimContent(item.content)}/>
+                        <BlogDraftThumbail key={item.id} ID={item.id} openDraft={speculateDraft} title={item.title} body={trimContent(item.content)}/>
                     )
                 })}
 
                 {blogID !== undefined &&
-                    <BlogDraftThumbail ID={undefined} openDraft={speculateDraft} title="New Blog?" body="-"/>
+                    <BlogDraftThumbail key={undefined} ID={undefined} openDraft={speculateDraft} title="New Blog?" body="-"/>
                 }
             </div>
 
@@ -263,7 +263,7 @@ export default function BlogWritingMenu() {
                 </div>
             }
 
-            {currentAnimationTime >= 0 && 
+            {currentAnimationTime > 0 && 
                 <div className="w-5 h-full bg-blue-500 fixed"
                     style={{top: 0, left: notifPosition}}>
                 </div>

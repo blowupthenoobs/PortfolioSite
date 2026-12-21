@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 import attrs from "markdown-it-attrs";
+import video from "markdown-it-video";
 
 
 interface MarkDownBubble {
@@ -30,6 +31,14 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
         tokens[idx].attrPush(["class", "w-full"]);
         return self.renderToken(tokens, idx, options);
     }
+
+    md.use(video, {
+        youtube: {
+            width: 640,
+            height: 390,
+            nocookie: true
+        }
+    })
 
     md.use(attrs);
     
