@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 import attrs from "markdown-it-attrs";
+import bracketedSpans from "markdown-it-bracketed-spans";
 
 
 interface MarkDownBubble {
@@ -32,7 +33,9 @@ const MarkDownBubble: React.FC<MarkDownBubble> = ({text}) => {
     }
 
     md.use(youtubeEmbed);
+    md.use(bracketedSpans);
     md.use(attrs);
+    md.use(customColors);
     
     //_italacize_ **bold** *italacize* ~~strikethrough~~
     //writing {className} right next to any text enclosure can apply classes
@@ -122,6 +125,37 @@ function youtubeEmbed(md: MarkdownIt) {
 
                 } catch (err) {
                     console.log("error occured: ", err)
+                }
+                
+            }
+        }
+    })
+}
+
+function customColors(md: MarkdownIt) {
+    md.core.ruler.after("inline", "custom_colors", (state) => {
+        for(const block of state.tokens) {
+            if(block.type !== "inline" || !block.children)
+                continue;
+            
+            for(const token of block.children) {
+                if(token.type !== "text")
+                    continue;
+                
+                const match = token.content.match(/\{color=["'](#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([0-9.,% ]+\))["']\}/); //tbh just copied this line, but apparently it separates the colors from color="whatever u put" into "whatever you put" to make getting the plain colors much easier
+
+                if(match !== null)
+                {
+                    const color = match[1]; //plain color text
+                    token.content.replace(match[0], ""); //Removes the whole part where I tell it the color
+                
+                    const open = new state.Token("html_inline", "", 0)
+                    open.content = `<span style="color: ${color}">`
+                    const close = new state.Token("html_inline", "", 0)
+                    close.content = "</span>;"
+
+                    block.children.splice(block.children.indexOf(token) + 1, 0, close);
+                    block.children.splice(block.children.indexOf(token), 0, open);
                 }
                 
             }
