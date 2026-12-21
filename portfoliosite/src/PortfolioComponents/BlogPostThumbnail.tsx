@@ -9,7 +9,7 @@ const BlogPostThumbail: React.FC<BlogPostThumbail> = ({Title, BodyText}) => {
     const navigate = useNavigate();
 
     const sendToPage = () => {
-        navigate("/blog/" + Title);
+        navigate("/blog/" + Title.replace(/ /g, "-"));
     }
 
     return(
