@@ -2,32 +2,15 @@ interface PortfolioHeader {
     height?: string;
 }
 
-import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
-import getBackendURL from "../utils/getBackendURL";
+import RefreshToken from "../hooks/refreshToken";
 
 
 const PortfolioHeader: React.FC<PortfolioHeader> = ({height = "15vh"}) => {
-    const backend = getBackendURL();
     const navigate = useNavigate();
     const location = useLocation();
+    RefreshToken();
 
-    const getData = async () => {
-        try{
-            const payload = {
-                token: localStorage.getItem("currentLoginToken"),
-            }
-            const response = await axios.post(`${backend}/user-service/refresh-login-token`, payload)
-            localStorage.setItem("currentLoginToken", response.data)
-        } catch(err)
-        {
-            console.error('Refresh Failed: ', err)
-        }
-
-
-    }
-
-    getData();
 
     const sendToMainPages = () => {
         const path = location.pathname;

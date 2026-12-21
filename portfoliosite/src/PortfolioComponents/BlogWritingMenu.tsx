@@ -106,7 +106,7 @@ export default function BlogWritingMenu() {
                 }
             }
 
-            
+            SetAnimationTime(200);
         } catch (error) {
             console.log(error);
         }
@@ -128,22 +128,22 @@ export default function BlogWritingMenu() {
         setBlogDrafts(blogList);
     }
 
-    // useEffect(() => {
-    //     const getData = async () => {
-    //         try{
-    //             const payload = {
-    //                     userId:  localStorage.getItem("currentLoginToken")
-    //                 }
-    //             const response = await axios.post(`${backend}/get-drafts`, payload)
+    useEffect(() => {
+        const getData = async () => {
+            try{
+                const payload = {
+                        userId:  localStorage.getItem("currentLoginToken")
+                    }
+                const response = await axios.post(`${backend}/get-drafts`, payload)
                     
-    //             setBlogDrafts(response.data);
-    //         } catch(err) {
-    //             console.error('Grab failed: ', err)
-    //         }
-    //     }
+                setBlogDrafts(response.data);
+            } catch(err) {
+                console.error('Grab failed: ', err)
+            }
+        }
 
-    //     getData();
-    // }, [backend])
+        getData();
+    }, [backend])
 
     useEffect(() => {
         if(currentAnimationTime <= 0)
@@ -160,7 +160,7 @@ export default function BlogWritingMenu() {
 
             const elapsed = startTime - timestamp;
             const progress = elapsed / duration;
-            console.log(progress);
+            // console.log(progress);
 
 
             const windowWidth = window.innerWidth;
@@ -191,7 +191,7 @@ export default function BlogWritingMenu() {
     }
 
     return (
-        <div className="w-full" onClick={() => SetAnimationTime(200)}>
+        <div className="w-full">
             <div className="bg-lighter-black w-[calc(100%-225px)] min-h-[700px] border-2 border-blue-500 p-2 grid text-primary">
                 <div className="w-full text-black ml-3 mt-2">
                     <div className="flex">
