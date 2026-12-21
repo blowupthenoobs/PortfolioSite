@@ -56,6 +56,10 @@ function youtubeEmbed(md: MarkdownIt) {
 
                 if(token.type !== "link_open")
                     continue;
+
+                const previous = children[i - 1];
+                if(!previous || previous.type !== "text" || !previous.content.endsWith("@"))
+                    continue;
                 
                 try {
                     const href = token.attrGet("href");
@@ -92,6 +96,8 @@ function youtubeEmbed(md: MarkdownIt) {
                     loading="lazy">
                     </iframe>
                 `;
+
+                previous.content = previous.content.slice(0, -1); //to remove the @
 
                 children.splice(
                     i,
