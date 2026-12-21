@@ -11,7 +11,7 @@ interface Blog {
     id: number;
 }
 
-export default function PortfolioPiecesMenu() {
+export default function BlogWritingMenu() {
     const backend = getBackendURL();
     const navigate = useNavigate();
 
@@ -25,8 +25,7 @@ export default function PortfolioPiecesMenu() {
     const [speculatedDraft, setSpeculatedDraft] = useState<number | undefined>();
 
     //Animation stuffs
-    // const [lastCheckedTime, SetCheckedTime] = useState(1000);
-    const [currentAnimationTime, SetAnimationTime] = useState(0);
+    const [currentAnimationTime, SetAnimationTime] = useState(200);
     const [notifPosition, setNotifPosition] = useState(0);
 
 
@@ -129,69 +128,55 @@ export default function PortfolioPiecesMenu() {
         setBlogDrafts(blogList);
     }
 
-    useEffect(() => {
-        const getData = async () => {
-            try{
-                const payload = {
-                        userId:  localStorage.getItem("currentLoginToken")
-                    }
-                const response = await axios.post(`${backend}/get-drafts`, payload)
+    // useEffect(() => {
+    //     const getData = async () => {
+    //         try{
+    //             const payload = {
+    //                     userId:  localStorage.getItem("currentLoginToken")
+    //                 }
+    //             const response = await axios.post(`${backend}/get-drafts`, payload)
                     
-                setBlogDrafts(response.data);
-            } catch(err) {
-                console.error('Grab failed: ', err)
-            }
-        }
+    //             setBlogDrafts(response.data);
+    //         } catch(err) {
+    //             console.error('Grab failed: ', err)
+    //         }
+    //     }
 
-        getData();
-    }, [backend])
+    //     getData();
+    // }, [backend])
 
-    // To store last timestep
-    let lastTime: number = 0;
-    // To store time elapsed between frames
-    let deltaTime: number = 0;
+    useEffect(() => {
+        if(currentAnimationTime <= 0)
+            return;
+        
+        let startTime: number | undefined;
+        let frame: number;
 
-    // Function for the game loop that will be on loop forever.
-    function gameLoop(currentTime: number): void {
-        if(lastTime === 0)
-            lastTime = currentTime;
-        // Calculate deltaTime by subtracting the last timestamp from the current timestamp and converting it to seconds
-        deltaTime = (currentTime - lastTime) / 1000;
+        const duration = currentAnimationTime; //Not how I initially intended to use currentAnimationTime, but I guess it works, lol
 
-        // Update lastTime with the current timestamp
-        lastTime = currentTime;
+        const animateNotif = (timestamp: number) => {
+            if(startTime === undefined)
+                startTime = timestamp;
 
-        // Call the update function to update game objects based on deltaTime
-        update(deltaTime);
-
-        // Request the next frame by recursively calling gameLoop
-        requestAnimationFrame(gameLoop);
-    }
-
-    // Function to update game logic
-    function update(deltaTime: number): void {
-        animateNotif(deltaTime);
-        // Placeholder function to update game objects based on deltaTime
-        // Example: object.position.x += object.velocity.x * deltaTime;
-        // Example 2: generators.map((generator) => generator.update(deltaTime))
-    }
-
-    requestAnimationFrame(gameLoop);
+            const elapsed = startTime - timestamp;
+            const progress = elapsed / duration;
+            console.log(progress);
 
 
-    const animateNotif = (deltaTime: number) => { //I'll say the anim takes 2 secs for now
-        if(currentAnimationTime > 0)
-        {
-            // const elapsed = Date.now() - lastCheckedTime;
-            // SetCheckedTime(Date.now());
-            SetAnimationTime(currentAnimationTime - deltaTime * 1000);
             const windowWidth = window.innerWidth;
-            if(currentAnimationTime - deltaTime > 0)
-                setNotifPosition(windowWidth / (2 - (currentAnimationTime - deltaTime)));
-            // setNotifPosition(20);
-            // console.log(currentAnimationTime);
+                setNotifPosition(windowWidth * (1 + progress));
+
+            if(-progress < 1)
+                frame = requestAnimationFrame(animateNotif);
+            else
+                SetAnimationTime(0);
         }
-    }
+
+        frame = requestAnimationFrame(animateNotif);
+        return () => cancelAnimationFrame(frame);
+    }, [currentAnimationTime])
+
+
 
     const trimMarkdown = (text: string) => {
         return text
@@ -206,7 +191,7 @@ export default function PortfolioPiecesMenu() {
     }
 
     return (
-        <div className="w-full" onClick={() => SetAnimationTime(2)}>
+        <div className="w-full" onClick={() => SetAnimationTime(200)}>
             <div className="bg-lighter-black w-[calc(100%-225px)] min-h-[700px] border-2 border-blue-500 p-2 grid text-primary">
                 <div className="w-full text-black ml-3 mt-2">
                     <div className="flex">
