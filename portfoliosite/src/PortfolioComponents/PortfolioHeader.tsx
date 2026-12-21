@@ -3,13 +3,11 @@ interface PortfolioHeader {
 }
 
 import { useNavigate, useLocation } from "react-router-dom";
-import RefreshToken from "../hooks/refreshToken";
 
 
 const PortfolioHeader: React.FC<PortfolioHeader> = ({height = "15vh"}) => {
     const navigate = useNavigate();
     const location = useLocation();
-    RefreshToken();
 
 
     const sendToMainPages = () => {

@@ -4,14 +4,11 @@ import FeaturedArtPieceWidget from "./FeaturedArtPieceWidget";
 import FeaturedBlogWidget from "./FeaturedBlogWidget";
 import RandomNuggetOfWisdom from "./RandomNuggetOfWisdom";
 import SocialsWidget from "./SocialsWidget";
+import RefreshToken from "../hooks/refreshToken";
 
 
 export default function HomePortfolioPage() {
-const getData = async () => {
-    //Does nothing rn I guess
-}
-
-    getData();
+    RefreshToken();
 
     return (
         <div className="w-full h-full pl-[1%] pr-[1%] pt-[20px]">

@@ -2,6 +2,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import getBackendURL from "../utils/getBackendURL";
 import axios from "axios";
 import { useEffect } from "react";
+import RefreshToken from "../hooks/refreshToken";
 
 export default function RouteBumper()  {
     const backend = getBackendURL();
@@ -20,6 +21,10 @@ export default function RouteBumper()  {
 
             if(perms !== "hasPerms")
                 navigate("/");
+            else
+            {
+                await RefreshToken();
+            }
         }
         
         checkPerms();
