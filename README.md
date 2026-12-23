@@ -1,5 +1,21 @@
 A silly little portfolio site I've been working on for awhile. Fully Equipped with it's own MYSQL server/database running on my rasp pi with some of the functions I envisioned for it. That being namely to do with the secrets menu. I've been messing around with different ways to utilize my backend stuff, and it's been a rather fun journey. I definitely will want to do some redesigning, coloring, etc. in the future, but for now, I'm pretty happy with how it is.
 
+Currently Working Stuffs:
+- Main Page & About Me
+    - Most of the widgets for said page
+- Blog Postings
+- Games Portfolio Section
+- Secrets Tab (can you find the secrets?)
+
+Things I've yet to develop:
+- Snippets (basically a slight variation of blogs, but I need to get code blocks working)
+- Art Portfolio
+- 3D Model Portfolio
+- Tools Section
+- Buttons Section
+- More Secrets :)
+
+## If for some reason you want to run it yourself/imitate some of the code/structure
 This website used to be run in 3 parts:
     1.) This wesbite you see here
     2.) MySQL Database (https://github.com/blowupthenoobs/Databasing)
